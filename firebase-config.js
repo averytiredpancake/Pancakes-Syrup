@@ -3,15 +3,17 @@
 // 2. Paste your firebaseConfig values below, replacing null.
 // Until this is filled in, the Chat page explains that chat isn't switched on yet.
 
-const firebaseConfig = {
-  apiKey: "AIzaSyC6bzut3YEqcHKjqRCQTFI9YnUcfCfztlM",
-  authDomain: "pancake-ae193.firebaseapp.com",
-  projectId: "pancake-ae193",
-  storageBucket: "pancake-ae193.firebasestorage.app",
-  messagingSenderId: "85361561752",
-  appId: "1:85361561752:web:336b2da6ac647ac01e40ed"
+js
+window.PANCAKE_FIREBASE = {
+  apiKey: "AIza...",
+  authDomain: "pancake-xxxx.firebaseapp.com",
+  projectId: "pancake-xxxx",
+  storageBucket: "pancake-xxxx.appspot.com",
+  messagingSenderId: "123...",
+  appId: "1:123...:web:abc..."
 };
 
+window.PANCAKE_ADMINS = [];
 /* Example of what it looks like when filled in:
 window.PANCAKE_FIREBASE = {
   apiKey: "AIza...",
