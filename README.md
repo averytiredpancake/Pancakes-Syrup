@@ -25,30 +25,56 @@ Games and AI work straight away. Chat needs the step below.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /rooms/{room} {
+    function signedIn() { return request.auth != null; }
+    function roomDoc(r) { return get(/databases/$(database)/documents/rooms/$(r)).data; }
+    function isPrivate(r) { return roomDoc(r).get('private', false) == true; }
+    function isMember(r) { return exists(/databases/$(database)/documents/rooms/$(r)/members/$(request.auth.uid)); }
+    function canUse(r) { return r == 'public' || !isPrivate(r) || isMember(r); }
+
+    match /rooms/{r} {
       allow read: if true;
-      allow create: if request.auth != null
+      allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 30;
-      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+        && request.resource.data.name.size() <= 30
+        && request.resource.data.nameLower == request.resource.data.name.lower()
+        && request.resource.data.private is bool;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+
+      // The password check. Nobody can read this, not even the room's maker.
+      match /secret/{k} {
+        allow read: if false;
+        allow create: if signedIn() && k == 'key'
+          && roomDoc(r).uid == request.auth.uid
+          && request.resource.data.hash is string;
+      }
+
+      // Joining a private room only works with the right password.
+      match /members/{u} {
+        allow get: if signedIn() && u == request.auth.uid;
+        allow create: if signedIn() && u == request.auth.uid
+          && (!isPrivate(r)
+              || request.resource.data.key == get(/databases/$(database)/documents/rooms/$(r)/secret/key).data.hash);
+      }
 
       match /msgs/{msg} {
-        allow read: if true;
-        allow create: if request.auth != null
+        allow read: if r == 'public' || (signedIn() && canUse(r));
+        allow create: if signedIn() && canUse(r)
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 300
           && request.resource.data.name is string
           && request.resource.data.name.size() <= 24;
-        allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
       }
     }
   }
 }
 ```
+
+**Private rooms:** anyone can find a room by its name, but private rooms need the password to join and to read messages. These rules check passwords on Firebase's side, so they can't be skipped by editing the page. Passwords are scrambled before they're saved, but still use different ones from your real accounts.
 
 **Moderating chat:** you can delete any message or room yourself from the Firebase console under **Firestore Database → Data**. The free Spark plan has daily limits that are plenty for a small group. If you ever hit them, chat pauses until the next day.
 

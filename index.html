@@ -291,6 +291,12 @@ kbd{font:600 12px/1 Figtree,sans-serif;padding:3px 6px;border-radius:6px;border:
 .room.on .hash{color:var(--acc)}
 .hash{color:var(--mute);font-weight:700}
 .mk{display:flex;gap:6px}
+.rmk{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.rmk h3{margin:0;font-size:15px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.lock{width:15px;height:15px;color:var(--mute);flex:none;margin-left:auto}
+.room .lock{margin-left:auto}
 .cm{max-width:min(82%,640px);align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
 .cm.mine{align-self:flex-end;background:color-mix(in srgb,var(--acc) 18%,var(--panel))}
 .who{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700}
@@ -301,11 +307,16 @@ kbd{font:600 12px/1 Figtree,sans-serif;padding:3px 6px;border-radius:6px;border:
 @media(max-width:700px){.chat{grid-template-columns:minmax(0,1fr)}.rooms{flex-direction:row;overflow-x:auto;max-height:none}.room{flex:none}}
 </style>
 <section class="page" id="p-chat" aria-label="Chat">
- <div class="ph"><h1>Chat</h1><p>Talk in the public chat, or make a room for your friends. Everyone who can open Pancake can read and join every room.</p></div>
+ <div class="ph"><h1>Chat</h1><p>Talk in the public chat, find a room by its name, or make your own. Private rooms need a password to join.</p></div>
  <p class="empty" id="cnote" role="status">Connecting to chat…</p>
  <div class="chat" id="chatui" hidden>
-  <aside class="card"><h2>Rooms</h2><div class="rooms" id="rlist"></div>
-   <form class="mk" id="rform"><input class="inp" id="rin" maxlength="30" placeholder="New room name" aria-label="New room name" autocomplete="off"><button class="btn pri">Make</button></form></aside>
+  <aside class="card"><h2>Rooms</h2>
+   <label class="sbox" style="margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="rq" type="search" placeholder="Find a room" aria-label="Find a room by name" autocomplete="off"></label>
+   <div class="rooms" id="rlist"></div>
+   <form class="rmk" id="rform"><h3>Make a room</h3><input class="inp" id="rin" maxlength="30" placeholder="Room name" aria-label="Room name" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="rpriv"> Private (needs a password)</label>
+    <input class="inp" id="rpw" type="password" maxlength="40" placeholder="Password, 4 or more characters" aria-label="Room password" autocomplete="new-password" hidden>
+    <button class="btn pri">Make room</button></form></aside>
   <div class="card"><h2 id="rtitle">Public chat</h2><div class="msgs" id="cmsgs" aria-live="polite"></div>
    <form class="send" id="cform"><input class="inp" id="cin" maxlength="300" placeholder="Message" aria-label="Message" autocomplete="off" style="height:48px"><button class="btn pri">Send</button></form>
    <p class="hint">Chatting as <b id="cname">Guest</b>. Change your name in <a href="#settings">Settings</a>. Be kind, and don't share personal info.</p></div>
@@ -909,16 +920,37 @@ async function initChat(){if(chatStarted)return;chatStarted=true;cnote.hidden=fa
  catch(e){console.error(e);cnote.textContent='Couldn\'t connect to chat. Check your connection, or turn off Brave Shields for this site, then reload.';chatStarted=false;return}
  cnote.hidden=true;$('#chatui').hidden=false;chatName();
  try{CAP.db.collection('rooms').orderBy('at','desc').limit(40).onSnapshot(s=>renderRooms(s.docs),()=>{})}catch{}
- openRoom(cur)}
+ enterRoom(cur)}
 const myName=()=>(st.settings.name||'').trim()||('Guest '+String(CAP.me||'0000').slice(0,4).toUpperCase());
 function chatName(){const el=$('#cname');if(el)el.textContent=myName()}
-function renderRooms(docs){roomDocs=docs;const list=$('#rlist');list.textContent='';
- const mk=(id,n)=>list.append(h('button',{type:'button',class:'room'+(id===cur?' on':''),onclick:()=>openRoom(id)},h('span',{class:'hash'},id==='public'?'●':'#'),h('span',null,n)));
- mk('public','Public chat');for(const d of docs){const n=String((d.data()||{}).name||'Room').slice(0,30);names[d.id]=n;mk(d.id,n)}}
+const roomInfo={public:{name:'Public chat',private:false}};
+let joined=new Set(LS.get('joined',[]));const saveJoined=()=>LS.set('joined',[...joined]);
+const LOCK=SV('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
+async function hashPw(id,pw){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id+':'+pw));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function noteRooms(docs){for(const d of docs){const v=d.data()||{};roomInfo[d.id]={name:String(v.name||'Room').slice(0,30),private:v.private===true};names[d.id]=roomInfo[d.id].name}}
+function renderRooms(docs){roomDocs=docs;noteRooms(docs);if(!$('#rq').value.trim())roomList(docs,false)}
+function roomList(docs,search){const list=$('#rlist');list.textContent='';
+ const mk=(id)=>{const r=roomInfo[id];list.append(h('button',{type:'button',class:'room'+(id===cur?' on':''),onclick:()=>enterRoom(id)},h('span',{class:'hash'},id==='public'?'●':'#'),h('span',null,r.name),r.private?h('span',{class:'lock','aria-label':'Private',html:LOCK}):null))};
+ if(!search)mk('public');for(const d of docs)mk(d.id);
+ if(search&&!docs.length)list.append(hintEl('No rooms with that name yet. Make one below.'))}
+let rqT=0;
+$('#rq').addEventListener('input',()=>{clearTimeout(rqT);rqT=setTimeout(async()=>{const q=$('#rq').value.trim().toLowerCase();if(!q){roomList(roomDocs,false);return}if(!CAP.db)return;
+ try{const snap=await CAP.db.collection('rooms').where('nameLower','>=',q).where('nameLower','<=',q+'').limit(20).get();if($('#rq').value.trim().toLowerCase()!==q)return;noteRooms(snap.docs);roomList(snap.docs,true)}
+ catch(e){console.warn(e);const f=roomDocs.filter(d=>String((d.data()||{}).name||'').toLowerCase().includes(q));roomList(f,true)}},250)});
+async function enterRoom(id){const r=roomInfo[id];if(!r||!r.private||joined.has(id))return openRoom(id);
+ try{const m=await CAP.db.doc('rooms/'+id+'/members/'+CAP.me).get();if(m.exists){joined.add(id);saveJoined();return openRoom(id)}}catch{}
+ askPw(id)}
+function askPw(id){const r=roomInfo[id],inp=h('input',{class:'inp',type:'password',maxlength:40,'aria-label':'Room password',autocomplete:'off',placeholder:'Password'});
+ const body=h('div',null,h('p',{style:'margin:0 0 12px;color:var(--mute)'},'"'+r.name+'" is a private room. Enter its password to join.'),inp);
+ showDlg('Join private room',body,[{label:'Cancel'},{label:'Join',pri:true,fn:()=>tryJoin(id,inp.value)}]);
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#dact .btn.pri').click()}});setTimeout(()=>inp.focus(),0)}
+async function tryJoin(id,pw){if(!pw){askPw(id);return}
+ try{const key=await hashPw(id,pw);await CAP.db.doc('rooms/'+id+'/members/'+CAP.me).set({key,at:Date.now()});joined.add(id);saveJoined();openRoom(id);toast('Joined '+roomInfo[id].name)}
+ catch{toast('Wrong password. Try again.');askPw(id)}}
 function hintEl(t){return h('p',{class:'hint'},t)}
-function openRoom(id){cur=id;$('#rtitle').textContent=id==='public'?'Public chat':'# '+(names[id]||'Room');renderRooms(roomDocs);if(unsub){try{unsub()}catch{}unsub=null}
+function openRoom(id){cur=id;$('#rtitle').textContent=id==='public'?'Public chat':'# '+(names[id]||'Room')+(roomInfo[id]&&roomInfo[id].private?' (private)':'');if(!$('#rq').value.trim())roomList(roomDocs,false);else for(const b of document.querySelectorAll('#rlist .room'))b.classList.remove('on');if(unsub){try{unsub()}catch{}unsub=null}
  cbox.textContent='';const ld=hintEl('Loading messages…');cbox.append(ld);const t=setTimeout(()=>{if(ld.isConnected)ld.textContent='Messages are slow to load. Check your connection.'},10000);
- try{unsub=CAP.db.collection('rooms/'+id+'/msgs').orderBy('at','desc').limit(80).onSnapshot(s=>{clearTimeout(t);renderMsgs(s.docs.slice().reverse(),id)},()=>{clearTimeout(t);ld.textContent='Couldn\'t load this room.'})}catch{ld.textContent='Couldn\'t load this room.'}}
+ try{unsub=CAP.db.collection('rooms/'+id+'/msgs').orderBy('at','desc').limit(80).onSnapshot(s=>{clearTimeout(t);renderMsgs(s.docs.slice().reverse(),id)},()=>{clearTimeout(t);if(roomInfo[id]&&roomInfo[id].private){joined.delete(id);saveJoined();ld.textContent='This room is private. Pick it again and enter the password.'}else ld.textContent='Couldn\'t load this room.'})}catch{ld.textContent='Couldn\'t load this room.'}}
 function renderMsgs(docs,id){if(id!==cur)return;
  cbox.textContent='';if(!docs.length)cbox.append(hintEl('No messages yet. Say hi!'));
  for(const d of docs){const v=d.data()||{},mine=v.uid===CAP.me,who=h('div',{class:'who'},h('span',null,mine?'You':(String(v.name||'').slice(0,24)||'Someone')));
@@ -928,8 +960,14 @@ function renderMsgs(docs,id){if(id!==cur)return;
  cbox.scrollTop=cbox.scrollHeight}
 $('#cform').addEventListener('submit',e=>{e.preventDefault();const i=$('#cin'),t=i.value.trim().slice(0,300);if(!t||!CAP.db)return;if(Date.now()-lastSend<800)return toast('Slow down a little');lastSend=Date.now();i.value='';
  CAP.db.collection('rooms/'+cur+'/msgs').doc(uid()).set({text:t,uid:CAP.me,name:myName().slice(0,24),at:Date.now()}).catch(()=>{toast('Your message didn\'t send');i.value=t})});
-$('#rform').addEventListener('submit',e=>{e.preventDefault();const i=$('#rin'),n=i.value.trim().slice(0,30);if(!n||!CAP.db)return;const id=uid();i.value='';names[id]=n;
- CAP.db.doc('rooms/'+id).set({name:n,uid:CAP.me,at:Date.now()}).then(()=>{openRoom(id);toast('Room created')}).catch(()=>toast('Couldn\'t make that room'))});
+$('#rpriv').addEventListener('change',e=>{$('#rpw').hidden=!e.target.checked;if(e.target.checked)$('#rpw').focus()});
+$('#rform').addEventListener('submit',async e=>{e.preventDefault();const i=$('#rin'),n=i.value.trim().slice(0,30),priv=$('#rpriv').checked,pw=$('#rpw').value;if(!CAP.db)return;
+ if(!n){toast('Give your room a name');i.focus();return}if(priv&&pw.length<4){toast('Passwords need 4 or more characters');$('#rpw').focus();return}
+ const id=uid(),btn=$('#rform .btn');btn.disabled=true;
+ try{await CAP.db.doc('rooms/'+id).set({name:n,nameLower:n.toLowerCase(),uid:CAP.me,at:Date.now(),private:priv});roomInfo[id]={name:n,private:priv};names[id]=n;
+  if(priv){const key=await hashPw(id,pw);await CAP.db.doc('rooms/'+id+'/secret/key').set({hash:key});await CAP.db.doc('rooms/'+id+'/members/'+CAP.me).set({key,at:Date.now()});joined.add(id);saveJoined()}
+  i.value='';$('#rpw').value='';$('#rpriv').checked=false;$('#rpw').hidden=true;$('#rq').value='';openRoom(id);toast(priv?'Private room made. Share the name and password with friends.':'Room created')}
+ catch(err){console.warn(err);toast('Couldn\'t make that room')}btn.disabled=false});
 
 /* ================= tabs & navigation ================= */
 const NAV=[['home','Home'],['games','Games'],['ai','AI'],['chat','Chat'],['browser','Browser'],['settings','Settings']];
