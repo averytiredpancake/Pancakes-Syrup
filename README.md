@@ -5,7 +5,7 @@ Free browser games, AI helpers and chat, all in one place.
 ## Put it online with GitHub Pages
 
 1. Create a new public repository on GitHub, for example `pancake`.
-2. Upload these files to the top of the repository: `index.html`, `firebase-config.js` and `README.md`.
+2. Upload these files to the top of the repository: `index.html`, `firebase-config.js`, `games.json` and `README.md`.
 3. Open the repository's **Settings → Pages**. Under "Build and deployment", pick **Deploy from a branch**, choose `main` and `/ (root)`, then press **Save**.
 4. After a minute your site is live at `https://YOUR-USERNAME.github.io/pancake/`.
 
@@ -30,6 +30,25 @@ service cloud.firestore {
     function isPrivate(r) { return roomDoc(r).get('private', false) == true; }
     function isMember(r) { return exists(/databases/$(database)/documents/rooms/$(r)/members/$(request.auth.uid)); }
     function canUse(r) { return r == 'public' || !isPrivate(r) || isMember(r); }
+
+    function isAdmin() { return signedIn() && request.auth.uid in ['PASTE-YOUR-PANCAKE-ID-HERE']; }
+
+    // Approved community games: everyone can read, only admins can change.
+    match /library/{g} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Game suggestions: anyone can send one, only admins can see and remove them.
+    match /submissions/{s} {
+      allow create: if signedIn()
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.launch in ['embed', 'link', 'local'];
+      allow read, delete: if isAdmin();
+    }
 
     match /rooms/{r} {
       allow read: if true;
@@ -78,9 +97,57 @@ service cloud.firestore {
 
 **Moderating chat:** you can delete any message or room yourself from the Firebase console under **Firestore Database → Data**. The free Spark plan has daily limits that are plenty for a small group. If you ever hit them, chat pauses until the next day.
 
+
+## Adding games
+
+Pancake has four sources of games:
+
+1. **Pancake Originals:** the 8 games built into `index.html`.
+2. **GameDistribution catalog:** loaded live. You can turn it off in Settings.
+3. **Your library (`games.json`):** games you add yourself. Everyone who visits sees them.
+4. **Approved suggestions:** games players suggest that you approve. These need chat (Firebase) switched on.
+
+### Add a game yourself
+
+1. Open **Games → Add a game** on your site and fill in the form.
+2. Pick how it launches:
+   - **Embedded** plays inside Pancake. Use this only when the provider says other sites may embed its games (for example an itch.io game whose page has an "Embed" option, or a portal with an embed or partner program).
+   - **External link** opens the game on the provider's own site. This works for any legitimate site.
+   - **Hosted on Pancake** plays game files you uploaded to your repo, for example `games/my-game/index.html`. Only use this for open-source games, or games whose makers let you share the files.
+3. Press **Test it** to check that an embedded game actually loads. Many sites block being shown inside other sites, and then the preview stays blank. Use **External link** for those.
+4. **Add to my Pancake** saves the game on your device. To show it to everyone, press **Download games.json** and upload that file to your repo, replacing the old one.
+
+You can also edit `games.json` by hand. Each game looks like this:
+
+```json
+{
+  "name": "My Game",
+  "provider": "Studio Name",
+  "category": "Puzzle",
+  "description": "A short line about the game.",
+  "thumbnail": "https://example.com/picture.png",
+  "website": "https://example.com/my-game",
+  "launch": "embed",
+  "embed": "https://example.com/my-game/embed"
+}
+```
+
+Use `"launch": "link"` with a `"url"`, or `"launch": "local"` with a `"local"` path, for the other two kinds.
+
+### Approve suggestions from players
+
+1. Switch on chat (above).
+2. On your site, open **Settings → Your data → Your Pancake ID** and copy it.
+3. Paste the ID into `window.PANCAKE_ADMINS = ["..."]` in `firebase-config.js` and into `PASTE-YOUR-PANCAKE-ID-HERE` in the Firestore rules. Upload the file and publish the rules.
+4. Players can now press **Suggest for everyone**, and you'll see their suggestions on the Add a game page with **Approve** and **Reject** buttons. Approved games show up for everyone right away.
+
+### What's okay to add
+
+Embed games only when their provider allows it, and link to everything else. Host files only with permission. Don't add copies of paid or commercial games that someone other than the maker uploaded. If a game's provider looks like that kind of copy site, skip it.
+
 ## Where things come from
 
-- **Games:** the catalog is loaded live from GameDistribution's public game feed, and each game runs from GameDistribution's servers with its own ads. To follow their terms and earn a share of the ad money, sign up for a free publisher account at https://gamedistribution.com. "Pancake Originals" are built into `index.html`.
+- **Games:** the GameDistribution catalog is loaded live from GameDistribution's public game feed, and each game runs from GameDistribution's servers with its own ads. To follow their terms and earn a share of the ad money, sign up for a free publisher account at https://gamedistribution.com. "Pancake Originals" are built into `index.html`.
 - **AI:** Puter.js (https://puter.com), free with no API key. Players may be asked to sign in to Puter the first time.
 - **Chat:** your own Firebase project.
 - **Saved stuff:** favorites, bookmarks, settings and AI chats are saved in each player's own browser.

@@ -181,6 +181,8 @@ kbd{font:600 12px/1 Figtree,sans-serif;padding:3px 6px;border-radius:6px;border:
 .chip:hover{border-color:var(--acc)}
 .chip.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
 .tools .sbox{width:min(280px,100%)}
+.tools>.sbox{margin-left:auto}
+.prov{display:inline-block;margin:8px 0 0 6px;font-size:13px;color:var(--mute)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .gcard{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--panel);border:1px solid var(--line);transition:transform .18s,box-shadow .18s,border-color .18s}
 .gcard:hover{transform:translateY(-3px);box-shadow:0 14px 30px var(--shadow);border-color:var(--acc)}
@@ -200,7 +202,7 @@ kbd{font:600 12px/1 Figtree,sans-serif;padding:3px 6px;border-radius:6px;border:
 </style>
 <section class="page" id="p-games" aria-label="Games">
  <div class="ph"><h1>Games</h1><p id="gsub">Hundreds of free games from GameDistribution, plus Pancake Originals made just for this site.</p></div>
- <div class="tools"><div class="chips" id="gchips" role="group" aria-label="Categories"></div><label class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="gq" type="search" placeholder="Filter games" aria-label="Filter games"></label></div>
+ <div class="tools"><div class="chips" id="gchips" role="group" aria-label="Categories"></div><label class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="gq" type="search" placeholder="Filter games" aria-label="Filter games"></label><a class="btn" href="#addgame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a game</a></div>
  <div class="cards" id="ggrid"></div>
  <p class="empty" id="gempty" hidden></p>
  <div id="gmore" style="text-align:center;margin-top:20px"></div>
@@ -242,8 +244,62 @@ kbd{font:600 12px/1 Figtree,sans-serif;padding:3px 6px;border-radius:6px;border:
   <div class="gover" id="gload"><div class="spin" aria-hidden="true"></div><p>Loading game…</p></div>
   <div class="gover" id="gerr" hidden><p>This game ran into a problem.</p><button class="btn pri" id="gerrb" type="button">Restart game</button></div>
  </div>
- <div class="frame" id="gframe" hidden><iframe id="gif" title="Game" allow="autoplay; fullscreen; gamepad" allowfullscreen sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-pointer-lock"></iframe><div class="gover" id="fload"><div class="spin" aria-hidden="true"></div><p id="floadt">Loading game…</p><a class="btn" id="fopen" target="_blank" rel="noopener" hidden>Open in a new tab</a></div></div>
+ <div class="frame" id="gframe" hidden><iframe id="gif" title="Game" allow="autoplay; fullscreen; gamepad" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="gover" id="fload"><div class="spin" aria-hidden="true"></div><p id="floadt">Loading game…</p><a class="btn" id="fopen" target="_blank" rel="noopener" hidden>Open in a new tab</a></div></div>
+ <div class="card" id="glink" hidden style="display:grid;gap:14px;justify-items:center;text-align:center;padding:40px 20px"><div id="glinkart" style="width:min(320px,80%);aspect-ratio:16/10;border-radius:16px;overflow:hidden;display:grid;place-items:center;background:var(--panel2)"></div><p id="glinkt" style="margin:0;max-width:46ch;color:var(--mute)"></p><a class="btn pri" id="glinka" target="_blank" rel="noopener noreferrer" data-ext>Play now</a></div>
  <div class="gmeta"><span id="ghelp"></span><span id="gsc"><b id="gscore">Score 0</b> · <span id="gbest">Best 0</span></span></div>
+</section>
+
+<style>
+.ag{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.ag{grid-template-columns:minmax(0,1fr)}}
+.fg{display:grid;gap:6px;margin-bottom:12px}
+.fg label,.fg .lab{font-weight:500;font-size:15px}
+.fg small{color:var(--mute);font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+textarea.inp{height:auto;min-height:80px;padding:10px 14px;resize:vertical}
+.lm{display:grid;gap:8px}
+.lm label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.lm label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.lm input{margin-top:3px;accent-color:var(--acc)}
+.lm small{display:block;color:var(--mute);font-size:13px}
+.prev{margin-top:10px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#05081a}
+.prev iframe{width:100%;height:100%;border:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sub{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.sub:first-child{border-top:0}
+.sub .ln{flex:1;min-width:0}
+.sub b{display:block}.sub small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+</style>
+<section class="page" id="p-addgame" aria-label="Add a game">
+ <div class="ph"><h1>Add a game</h1><p>Add games from any site that allows it: indie portals, developer pages, open-source games or files you host yourself. Every game shows where it comes from.</p></div>
+ <div class="ag">
+  <form class="card" id="agf" novalidate>
+   <h2>Game details</h2>
+   <div class="two"><div class="fg"><label for="agName">Game name</label><input class="inp" id="agName" maxlength="60" autocomplete="off" required></div>
+   <div class="fg"><label for="agProv">Provider</label><input class="inp" id="agProv" maxlength="40" placeholder="Who made or hosts it" autocomplete="off" required></div></div>
+   <div class="two"><div class="fg"><label for="agCat">Category</label><input class="inp" id="agCat" maxlength="24" list="agCats" placeholder="Puzzle, Sports…" autocomplete="off" required><datalist id="agCats"></datalist></div>
+   <div class="fg"><label for="agImg">Thumbnail URL<small> optional</small></label><input class="inp" id="agImg" maxlength="400" placeholder="https://…/picture.png" inputmode="url" autocomplete="off"></div></div>
+   <div class="fg"><label for="agDesc">Description<small> optional</small></label><textarea class="inp" id="agDesc" maxlength="200" rows="2"></textarea></div>
+   <div class="fg"><label for="agSite">Game website<small> the provider's page about the game, optional</small></label><input class="inp" id="agSite" maxlength="400" placeholder="https://…" inputmode="url" autocomplete="off"></div>
+   <div class="fg"><span class="lab">How it launches</span><div class="lm" id="agLm" role="radiogroup">
+    <label><input type="radio" name="lm" value="embed" checked><span><b>Embedded</b><small>Plays inside Pancake. Only if the provider allows embedding.</small></span></label>
+    <label><input type="radio" name="lm" value="link"><span><b>External link</b><small>Opens the game on the provider's own site in a new tab.</small></span></label>
+    <label><input type="radio" name="lm" value="local"><span><b>Hosted on Pancake</b><small>Game files you've uploaded to your repo, with permission to share them.</small></span></label></div></div>
+   <div class="fg" id="agEmbedW"><label for="agEmbed">Embed URL</label><input class="inp" id="agEmbed" maxlength="400" placeholder="https://… (the provider's embed or iframe link)" inputmode="url" autocomplete="off"></div>
+   <div class="fg" id="agUrlW" hidden><label for="agUrl">Game URL</label><input class="inp" id="agUrl" maxlength="400" placeholder="https://… (where people play it)" inputmode="url" autocomplete="off"></div>
+   <div class="fg" id="agLocalW" hidden><label for="agLocal">File path in your repo</label><input class="inp" id="agLocal" maxlength="200" placeholder="games/my-game/index.html" autocomplete="off"><small>Upload the game's folder to your GitHub repo first.</small></div>
+   <label class="chk" id="agOkW"><input type="checkbox" id="agOk"> <span id="agOkT">I checked that the provider allows its games to be embedded on other sites.</span></label>
+   <div class="prev" id="agPrev" hidden><iframe title="Preview" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+   <div class="acts"><button type="button" class="btn" id="agTest">Test it</button><button type="submit" class="btn pri" id="agSave">Add to my Pancake</button><button type="button" class="btn" id="agSug">Suggest for everyone</button></div>
+   <p class="hint" id="agNote">"Add to my Pancake" saves it on this device. "Suggest for everyone" sends it to the site owner to approve.</p>
+  </form>
+  <div style="display:grid;gap:16px">
+   <div class="card"><div class="aibar"><h2>My added games</h2><button class="btn" type="button" id="agExport">Download games.json</button></div><ul class="list" id="agMine"></ul><p class="hint">To show these to everyone, download games.json and upload it to your GitHub repo.</p></div>
+   <div class="card" id="agAdmin" hidden><h2>Suggestions to review</h2><ul class="list" id="agSubs"></ul></div>
+   <div class="card"><h2>What can be added</h2><p class="hint" style="margin:0">Embed only games whose provider says other sites may embed them, link to everything else, and host files only when you have permission to share them. Don't add copies of paid or commercial games uploaded by someone other than their maker.</p></div>
+  </div>
+ </div>
 </section>
 
 <style>
@@ -397,11 +453,13 @@ table.bang td:first-child{width:5em}
   </div>
   <div class="card"><h2>Games and search</h2>
    <div class="row"><label for="sEng">Search engine</label><select id="sEng"></select></div>
+   <div class="row"><span class="lab">GameDistribution catalog<small>Hundreds of extra games from GameDistribution</small></span><button class="sw" type="button" role="switch" id="sGD" aria-label="GameDistribution catalog"></button></div>
    <div class="row"><span class="lab">Family-friendly games only<small>Hide games not tagged kid-friendly</small></span><button class="sw" type="button" role="switch" id="sKid" aria-label="Family-friendly games only"></button></div>
    <div class="row"><span class="lab">Keyboard shortcuts<small>Jump around Pancake without the mouse</small></span><button class="btn" id="sKeys" type="button">View</button></div>
   </div>
   <div class="card"><h2>Your data</h2>
    <div class="row"><span class="lab">Where it's saved<small id="sSync">In this browser, on this device</small></span></div>
+   <div class="row"><span class="lab">Your Pancake ID<small id="sIdT">Appears once chat or suggestions are switched on</small></span><button class="btn" id="sId" type="button" disabled>Copy</button></div>
    <div class="row"><span class="lab">Copy a backup<small>Bookmarks, favorites and settings as text</small></span><button class="btn" id="sCopy" type="button">Copy</button></div>
    <div class="row"><span class="lab">Clear game history<small>Recently played and best scores</small></span><button class="btn" id="sClrG" type="button">Clear</button></div>
    <div class="row"><span class="lab">Reset Pancake<small>Back to how it looked on day one</small></span><button class="btn" id="sReset" type="button">Reset</button></div>
@@ -489,6 +547,7 @@ const pack=()=>({settings:st.settings,favs:st.favs,recent:st.recent,bookmarks:st
 function save(){const keep=new Set([...st.favs,...st.recent]);for(const k in st.ext)if(!keep.has(k))delete st.ext[k];LS.set('state',st)}
 
 /* ================= loader ================= */
+const CAP={db:null,me:null};
 function loadScript(src){return new Promise((res,rej)=>{const x=document.createElement('script');x.src=src;x.async=true;x.onload=()=>res();x.onerror=()=>rej(new Error('Could not load '+src));document.head.append(x)})}
 
 /* ================= stars ================= */
@@ -509,12 +568,14 @@ function setSw(el,on){el.setAttribute('aria-checked',on?'true':'false')}
 function renderSettings(){const s=st.settings;
  for(const b of $('#sTheme').children)b.classList.toggle('on',b.dataset.v===s.theme);
  const sa=$('#sAcc');sa.textContent='';for(const[k,n,c]of ACCS)sa.append(h('button',{type:'button',class:'swc'+(s.accent===k?' on':''),style:'background:'+c,'aria-label':n,'aria-pressed':s.accent===k?'true':'false',onclick:()=>{s.accent=k;applySettings();save();renderSettings()}}));
- setSw($('#sMotion'),s.motion);setSw($('#sKid'),s.kid);setSw($('#sCompact'),s.compact);
+ setSw($('#sMotion'),s.motion);setSw($('#sKid'),s.kid);setSw($('#sGD'),s.gd!==false);if(CAP.me){$('#sIdT').textContent=CAP.me;$('#sId').disabled=false}setSw($('#sCompact'),s.compact);
  if(document.activeElement!==$('#sName'))$('#sName').value=s.name||'';
  const sh=$('#sHome');sh.textContent='';for(const[k,n]of HOMESEC){const sw=h('button',{type:'button',class:'sw',role:'switch','aria-label':n,onclick:()=>{s.home[k]=!s.home[k];save();renderSettings()}});setSw(sw,s.home[k]);sh.append(h('div',{class:'row'},h('span',{class:'lab'},n),sw))}
  const se=$('#sEng');if(!se.options.length)for(const k in ENG)se.append(h('option',{value:k},ENG[k][0]));se.value=s.engine}
 $('#sTheme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.settings.theme=b.dataset.v;applySettings();save();renderSettings()});
 $('#sMotion').onclick=()=>{st.settings.motion=!st.settings.motion;applySettings();save();renderSettings()};
+$('#sGD').onclick=()=>{st.settings.gd=st.settings.gd===false;save();renderSettings();if(st.settings.gd!==false&&catState==='idle')loadCatalog()};
+$('#sId').onclick=async()=>{try{await navigator.clipboard.writeText(CAP.me);toast('ID copied')}catch{toast('Copying isn\'t allowed here')}};
 $('#sKid').onclick=()=>{st.settings.kid=!st.settings.kid;save();renderSettings()};
 $('#sCompact').onclick=()=>{st.settings.compact=!st.settings.compact;applySettings();save();renderSettings()};
 $('#sName').addEventListener('input',e=>{st.settings.name=e.target.value.trim().slice(0,24);save();tick();chatName()});
@@ -707,15 +768,15 @@ const GAMES=[
  ['ttt','Tic-Tac-Toe','Classic','Three in a row against a clever CPU.',['#2a1d48','#101736'],TTT]
 ].map(([id,name,cat,desc,col,obj])=>{obj.id=id;obj.name=name;return{id,name,cat,desc,col,obj}});
 const GM=Object.fromEntries(GAMES.map(g=>[g.id,g]));
-for(const k in st.ext){const g=st.ext[k];if(g&&g.url&&String(g.url).startsWith('https://'))GM[k]={...g,ext:true}}
+for(const k in st.ext){const g=st.ext[k];if(g&&((g.url&&String(g.url).startsWith('https://'))||(g.launch==='local'&&g.local)))GM[k]={...g,ext:true}}
 /* GameDistribution catalog */
 const GD=p=>`https://catalog.api.gamedistribution.com/api/v2.0/rss/All/?collection=all&categories=All&type=all&mobile=all&rewarded=all&amount=100&page=${p}&format=json`;
 let CAT=[],catState='idle',catPage=0,shownN=48;
 function fromGD(x){if(!x||!/^[a-f0-9]{32}$/i.test(x.Md5||'')||!String(x.Url||'').startsWith('https://'))return null;const A=Array.isArray(x.Asset)?x.Asset:[];const img=A.find(a=>/512x384/.test(a))||A[0]||'';
  return{id:'gd-'+x.Md5.toLowerCase(),name:String(x.Title||'Game').slice(0,60),cat:String((x.Category&&x.Category[0])||'Other').slice(0,24),desc:String(x.Description||'').replace(/\s+/g,' ').slice(0,150),img:String(img).startsWith('https://')?img:'',url:String(x.Url),w:+x.Width||800,h:+x.Height||600,kid:Array.isArray(x.Tag)&&x.Tag.includes('Kids Friendly'),ext:true}}
 function addCat(items){for(const g of items)if(g&&!CAT.some(c=>c.id===g.id)){CAT.push(g);GM[g.id]=g}}
-const catList=()=>st.settings.kid?CAT.filter(g=>g.kid):CAT;
-async function loadCatalog(more){if(catState==='loading')return;
+const catList=()=>st.settings.gd===false?[]:st.settings.kid?CAT.filter(g=>g.kid):CAT;
+async function loadCatalog(more){if(catState==='loading'||st.settings.gd===false)return;
  if(!more){const c=LS.get('catalog',null);if(c&&Date.now()-c.t<6*3600e3&&Array.isArray(c.items)&&c.items.length){addCat(c.items.map(fromGDc).filter(Boolean));catPage=c.page||3;catState='ok';return}}
  catState='loading';rerenderGames();
  try{const pages=more?[catPage+1,catPage+2]:[1,2,3];const res=await Promise.all(pages.map(p=>fetch(GD(p)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})));
@@ -724,17 +785,37 @@ async function loadCatalog(more){if(catState==='loading')return;
  rerenderGames()}
 function fromGDc(g){return g&&/^gd-[a-f0-9]{32}$/.test(g.id)&&String(g.url).startsWith('https://')?{...g,img:String(g.img||'').startsWith('https://')?g.img:''}:null}
 function rerenderGames(){if(st.active==='games')renderGames();else if(st.active==='home')renderHome()}
+/* ---- Pancake library: games.json + approved + my games ---- */
+let LIBS=[];
+const isHttps=u=>{try{const x=new URL(u);return x.protocol==='https:'&&x.hostname.includes('.')}catch{return false}};
+const isLocal=p=>typeof p==='string'&&/^[\w\-./]+\.html?$/i.test(p)&&!p.includes('..')&&!p.startsWith('/');
+function hid(s){let a=5381,b=52711;for(const ch of s){const c=ch.charCodeAt(0);a=(a*33)^c;b=(b*31)^c}return(a>>>0).toString(36)+(b>>>0).toString(36)}
+function normLib(x,src){if(!x||typeof x!=='object')return null;const T=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
+ const name=T(x.name,60),provider=T(x.provider,40)||'Unknown',cat=T(x.category||x.cat,24)||'Other',launch=['embed','link','local'].includes(x.launch)?x.launch:(x.embed?'embed':'link');
+ const embed=T(x.embed||x.embedUrl,400),url=T(x.url||x.gameUrl,400),site=T(x.site||x.website,400),img=T(x.thumbnail||x.img,400),local=T(x.local||x.path,200);
+ if(!name)return null;let m={name,provider,cat,desc:T(x.description||x.desc,200),img:isHttps(img)?img:'',site:isHttps(site)?site:'',launch,ext:true,src,kid:true};
+ if(launch==='embed'){if(!isHttps(embed))return null;m.url=embed}else if(launch==='link'){if(!isHttps(url))return null;m.url=url}else{if(!isLocal(local))return null;m.local=local;m.url=''}
+ m.id='lib-'+hid(name.toLowerCase()+'|'+(m.url||m.local));return m}
+function libToJson(m){const o={name:m.name,provider:m.provider,category:m.cat,description:m.desc||undefined,thumbnail:m.img||undefined,website:m.site||undefined,launch:m.launch};if(m.launch==='embed')o.embed=m.url;else if(m.launch==='link')o.url=m.url;else o.local=m.local;return o}
+const mine=()=>(LS.get('mygames',[])||[]).map(x=>normLib(x,'mine')).filter(Boolean);
+let fileLib=[],dbLib=[];
+function rebuildLib(){const seen=new Set();LIBS=[];for(const g of[...fileLib,...dbLib,...mine()])if(!seen.has(g.id)){seen.add(g.id);LIBS.push(g);GM[g.id]=g}rerenderGames();if(st.active==='addgame')renderAdd()}
+async function loadLibrary(){try{const r=await fetch('games.json',{cache:'no-cache'});if(r.ok){const j=await r.json();fileLib=(Array.isArray(j)?j:(j.games||[])).map(x=>normLib(x,'file')).filter(Boolean)}}catch(e){console.warn('games.json',e)}
+ rebuildLib();const ok=await fbReady();if(ok){try{CAP.db.collection('library').onSnapshot(s=>{dbLib=s.docs.map(d=>normLib(d.data(),'approved')).filter(Boolean);rebuildLib()},()=>{})}catch{}}}
 let extT=0,extCur=null;
-function runExt(m){stopGame();extCur=m;$('#stage').hidden=true;const fr=$('#gframe');fr.hidden=false;$('#gsc').hidden=true;
- const r=(m.w&&m.h)?m.w/m.h:4/3;fr.style.aspectRatio=String(r);fr.style.width=`min(100%, calc(72vh * ${r}))`;
+function runExt(m){stopGame();extCur=m;$('#stage').hidden=true;$('#gsc').hidden=true;
  $('#pt').textContent=m.name;$('#pc').textContent=m.cat+(m.desc?' · '+m.desc:'');renderPlayFav(m.id);
- const gh=$('#ghelp');gh.textContent='Game by its developer, hosted by GameDistribution. ';gh.append(h('a',{href:m.url,target:'_blank',rel:'noopener'},'Open in a new tab'));
- const f=$('#gif'),ld=$('#fload');ld.hidden=false;$('#fopen').hidden=true;$('#fopen').href=m.url;$('#floadt').textContent='Loading game…';
- clearTimeout(extT);extT=setTimeout(()=>{$('#floadt').textContent='This game is taking a while to load.';$('#fopen').hidden=false},15000);
- f.onload=()=>{if(f.getAttribute('src')===m.url){clearTimeout(extT);ld.hidden=true}};f.setAttribute('src',m.url);
- st.ext[m.id]={id:m.id,name:m.name,cat:m.cat,desc:m.desc,img:m.img,url:m.url,w:m.w,h:m.h,kid:m.kid};
- st.recent=[m.id,...st.recent.filter(x=>x!==m.id)].slice(0,12);save()}
-function stopExt(){clearTimeout(extT);const f=$('#gif');if(f.getAttribute('src')&&f.getAttribute('src')!=='about:blank')f.setAttribute('src','about:blank');extCur=null;$('#gframe').hidden=true;$('#stage').hidden=false;$('#gsc').hidden=false}
+ const prov=m.provider||'GameDistribution',page=m.site||m.url||'',gh=$('#ghelp');gh.textContent='From '+prov+'. ';if(page.startsWith('https://'))gh.append(h('a',{href:page,target:'_blank',rel:'noopener noreferrer','data-ext':'','data-title':m.name+' on '+prov},'Visit '+prov));
+ if(m.launch==='link'){$('#gframe').hidden=true;$('#glink').hidden=false;const art=$('#glinkart');art.textContent='';if(m.img)art.append(h('img',{src:m.img,alt:'',style:'width:100%;height:100%;object-fit:cover'}));else art.append(h('span',{class:'ph0',style:'font:italic 700 46px/1 Playfair Display,serif;color:#ffd27a'},m.name[0]||'?'));
+  $('#glinkt').textContent=m.name+' plays on '+prov+'\'s own site. It opens in a new tab.';const a=$('#glinka');a.href=m.url;a.dataset.title=m.name;}
+ else{$('#glink').hidden=true;const fr=$('#gframe');fr.hidden=false;const src=m.launch==='local'?m.local:m.url;
+  const r=(m.w&&m.h)?m.w/m.h:(m.launch?16/10:4/3);fr.style.aspectRatio=String(r);fr.style.width=`min(100%, calc(72vh * ${r}))`;
+  const f=$('#gif'),ld=$('#fload');ld.hidden=false;$('#fopen').hidden=true;$('#fopen').href=m.launch==='local'?src:(page||src);$('#floadt').textContent='Loading game…';
+  clearTimeout(extT);extT=setTimeout(()=>{$('#floadt').textContent='This game is taking a while. It may not allow playing on other sites.';$('#fopen').hidden=false},15000);
+  f.onload=()=>{if(f.getAttribute('src')===src){clearTimeout(extT);ld.hidden=true}};f.setAttribute('src',src)}
+ st.ext[m.id]=slim(m);st.recent=[m.id,...st.recent.filter(x=>x!==m.id)].slice(0,12);save()}
+function slim(m){const o={};for(const k of['id','name','cat','desc','img','url','site','local','provider','launch','w','h','kid','src'])if(m[k]!=null)o[k]=m[k];return o}
+function stopExt(){clearTimeout(extT);$('#glink').hidden=true;const f=$('#gif');if(f.getAttribute('src')&&f.getAttribute('src')!=='about:blank')f.setAttribute('src','about:blank');extCur=null;$('#gframe').hidden=true;$('#stage').hidden=false;$('#gsc').hidden=false}
 
 let fontsReady=false;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fontsReady=true;$('#gload').hidden=true}).catch(()=>{fontsReady=true;$('#gload').hidden=true});
 setTimeout(()=>{fontsReady=true;$('#gload').hidden=true},2500);
@@ -749,7 +830,7 @@ function renderPlayFav(id){const on=st.favs.includes(id),b=$('#pfav');b.innerHTM
 $('#pfav').onclick=()=>{const id=st.active.slice(5);toggleFav(id);renderPlayFav(id)};
 $('#prst').onclick=restartGame;$('#gerrb').onclick=restartGame;
 $('#pfs').onclick=()=>{const s=extCur?$('#gframe'):$('#stage');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(s.requestFullscreen)s.requestFullscreen().catch(()=>toast('Fullscreen isn\'t allowed here'));else toast('Fullscreen isn\'t available here')};
-function toggleFav(id){const i=st.favs.indexOf(id),G=GM[id];if(G&&G.ext)st.ext[id]={id,name:G.name,cat:G.cat,desc:G.desc,img:G.img,url:G.url,w:G.w,h:G.h,kid:G.kid};if(i<0){st.favs.unshift(id);toast(GM[id].name+' added to favorites')}else{st.favs.splice(i,1);toast(GM[id].name+' removed from favorites')}save();if(st.active==='home')renderHome();if(st.active==='games')renderGames()}
+function toggleFav(id){const i=st.favs.indexOf(id),G=GM[id];if(G&&G.ext)st.ext[id]=slim(G);if(i<0){st.favs.unshift(id);toast(GM[id].name+' added to favorites')}else{st.favs.splice(i,1);toast(GM[id].name+' removed from favorites')}save();if(st.active==='home')renderHome();if(st.active==='games')renderGames()}
 
 /* game input */
 const DIRS={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r',W:'u',S:'d',A:'l',D:'r'};
@@ -777,16 +858,16 @@ function gcard(g){const on=st.favs.includes(g.id);
  else art=h('div',{class:'art',style:`background:radial-gradient(circle at 70% 25%,${g.col[0]},${g.col[1]})`,html:GI[g.id]});
  const best=st.best[g.id];
  return h('article',{class:'gcard'},h('button',{type:'button',class:'gp','aria-label':'Play '+g.name,onclick:()=>openTab('play-'+g.id)}),art,fav,
-  h('div',{class:'info'},h('h3',null,g.name),h('p',null,g.desc.length>90?g.desc.slice(0,88)+'…':g.desc),h('span',{class:'cat'},(g.ext?g.cat:'Original · '+g.cat)+(best?' · Best '+best:''))))}
+  h('div',{class:'info'},h('h3',null,g.name),h('p',null,g.desc.length>90?g.desc.slice(0,88)+'…':g.desc),h('span',{class:'cat'},(g.ext?g.cat:'Original · '+g.cat)+(best?' · Best '+best:'')),g.ext?h('span',{class:'prov'},(g.provider||'GameDistribution')+(g.launch==='link'?' ↗':'')):null))}
 function fill(el,list,emptyMsg){el.textContent='';if(!list.length){el.append(h('p',{class:'empty',style:'grid-column:1/-1'},emptyMsg));return}for(const g of list)el.append(gcard(g))}
-function renderGames(){const cl=catList(),cnt={};for(const g of cl)cnt[g.cat]=(cnt[g.cat]||0)+1;
+function renderGames(){const cl=catList(),cnt={};for(const g of[...LIBS,...cl])cnt[g.cat]=(cnt[g.cat]||0)+1;
  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,10);
- const cats=['All','Favorites','Recently played','Pancake Originals',...top.filter(c=>!['Favorites','Recently played','Pancake Originals'].includes(c))];if(!cats.includes(gcat))gcat='All';
+ const fixed=['All','Favorites','Recently played','Pancake Originals',...(LIBS.length?['Community picks']:[])],cats=[...fixed,...top.filter(c=>!fixed.includes(c))];if(!cats.includes(gcat))gcat='All';
  const ch=$('#gchips');ch.textContent='';
  for(const c of cats)ch.append(h('button',{type:'button',class:'chip'+(c===gcat?' on':''),'aria-pressed':c===gcat?'true':'false',onclick:()=>{gcat=c;shownN=48;renderGames()}},c));
- const all=[...GAMES,...cl],q=$('#gq').value.trim().toLowerCase();
- let list=gcat==='Favorites'?st.favs.map(i=>GM[i]).filter(Boolean):gcat==='Recently played'?st.recent.map(i=>GM[i]).filter(Boolean):gcat==='Pancake Originals'?GAMES:gcat==='All'?all:all.filter(g=>g.cat===gcat);
- if(q)list=list.filter(g=>(g.name+' '+g.cat+' '+g.desc).toLowerCase().includes(q));
+ const all=[...GAMES,...LIBS,...cl],q=$('#gq').value.trim().toLowerCase();
+ let list=gcat==='Favorites'?st.favs.map(i=>GM[i]).filter(Boolean):gcat==='Recently played'?st.recent.map(i=>GM[i]).filter(Boolean):gcat==='Pancake Originals'?GAMES:gcat==='Community picks'?LIBS:gcat==='All'?all:all.filter(g=>g.cat===gcat);
+ if(q)list=list.filter(g=>(g.name+' '+g.cat+' '+g.desc+' '+(g.provider||'')).toLowerCase().includes(q));
  const gg=$('#ggrid');gg.textContent='';for(const g of list.slice(0,shownN))gg.append(gcard(g));
  const e=$('#gempty');e.hidden=!!list.length;e.textContent=q?'No games match "'+$('#gq').value.trim()+'".':gcat==='Favorites'?'No favorites yet. Tap the star on any game.':gcat==='Recently played'?'Games you play show up here.':'No games here yet.';
  const gm=$('#gmore');gm.textContent='';
@@ -794,7 +875,7 @@ function renderGames(){const cl=catList(),cnt={};for(const g of cl)cnt[g.cat]=(c
  else if(catState==='ok'&&(gcat==='All'||top.includes(gcat))&&!q)gm.append(h('button',{type:'button',class:'btn',onclick:()=>loadCatalog(true)},'Load more from the catalog'));
  if(catState==='loading')gm.append(h('div',{style:'display:grid;place-items:center;gap:8px;padding:12px;color:var(--mute)'},h('div',{class:'spin'}),'Loading games…'));
  if(catState==='error')gm.append(h('div',{class:'empty',style:'display:grid;gap:10px;justify-items:center'},'Couldn\'t reach the game catalog right now. Pancake Originals still work.',h('button',{type:'button',class:'btn pri',onclick:()=>{catState='idle';loadCatalog()}},'Try again')));
- $('#gsub').textContent=(cl.length?cl.length+' free games from GameDistribution':'Free games from GameDistribution')+', plus Pancake Originals made just for this site.'}
+ const n=GAMES.length+LIBS.length+cl.length;$('#gsub').textContent=n+' games from '+(cl.length?'GameDistribution, ':'')+(LIBS.length?'community picks, ':'')+'and Pancake Originals made just for this site.'}
 $('#gq').addEventListener('input',()=>{shownN=48;renderGames()});
 
 /* ================= home ================= */
@@ -811,12 +892,12 @@ function renderHome(){const hs=st.settings.home;for(const el of document.querySe
 function renderEng(){$('#heng').textContent=ENG[st.settings.engine][0]}
 
 /* ================= search ================= */
-const PAGES={home:['Home','home','start'],games:['Games','games','play arcade puzzle'],ai:['Pancake AI','ai','assistant chatbot ask help'],chat:['Chat','chat','rooms public talk message'],browser:['Browser','browser','bookmarks history web links'],settings:['Settings','settings','theme dark mode light accent customize']};
+const PAGES={home:['Home','home','start'],addgame:['Add a game','games','add submit suggest game library admin approve'],games:['Games','games','play arcade puzzle'],ai:['Pancake AI','ai','assistant chatbot ask help'],chat:['Chat','chat','rooms public talk message'],browser:['Browser','browser','bookmarks history web links'],settings:['Settings','settings','theme dark mode light accent customize']};
 function results(raw){const q=raw.trim(),out=[];if(!q)return out;const lq=q.toLowerCase();
  const m=q.match(/^(![a-z]+)\s+(.+)$/i),bang=m&&BANGS.find(b=>b[0]===m[1].toLowerCase());
  if(bang){out.push({web:1,label:'Search '+bang[1]+' for “'+m[2]+'”',sub:bang[0]+' shortcut',url:bang[2]+encodeURIComponent(m[2])});return out}
  if(!/\s/.test(q)&&/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i.test(q)){const url='https://'+q.replace(/^https?:\/\//i,'');out.push({web:1,label:'Go to '+url.slice(8),sub:'Opens in a new tab',url})}
- let gn=0;for(const g of [...GAMES,...catList()])if(gn<5&&(g.name+' '+g.cat).toLowerCase().includes(lq)){gn++;out.push({label:g.name,sub:(g.ext?'Game · ':'Pancake Original · ')+g.cat,go:'play-'+g.id,ic:IC.games})}
+ let gn=0;for(const g of [...GAMES,...LIBS,...catList()])if(gn<5&&(g.name+' '+g.cat).toLowerCase().includes(lq)){gn++;out.push({label:g.name,sub:(g.ext?'Game · ':'Pancake Original · ')+g.cat,go:'play-'+g.id,ic:IC.games})}
  for(const k in PAGES){const[t,ic,kw]=PAGES[k];if((t+' '+kw).toLowerCase().includes(lq))out.push({label:t,sub:'Page',go:k,ic:IC[ic]})}
  for(const b of bookmarks())if((b.name+' '+b.url).toLowerCase().includes(lq))out.push({web:1,label:b.name,sub:'Bookmark · '+host(b.url),url:b.url});
  const e=ENG[st.settings.engine];out.push({web:1,label:'Search '+e[0]+' for “'+q+'”',sub:'Web search',url:e[1]+encodeURIComponent(q)});return out.slice(0,8)}
@@ -908,16 +989,18 @@ $('#ainew').onclick=()=>{if(aiBusy&&aiCtl)aiCtl.abort();st.ai[bot]=[];save();ren
 $('#aicopy').onclick=async()=>{const a=hist().filter(m=>m.role==='assistant').pop();if(!a)return;try{await navigator.clipboard.writeText(a.content);toast('Answer copied')}catch{toast('Copying isn\'t allowed here')}};
 
 /* ================= chat ================= */
-const CAP={db:null,me:null};
 let chatStarted=false,cur='public',unsub=null,lastSend=0,roomDocs=[];
 const names={public:'Public chat'},cnote=$('#cnote'),cbox=$('#cmsgs');
 const FBV='https://www.gstatic.com/firebasejs/10.12.2/';
+let fbP=null;
+function fbReady(){const FB=window.PANCAKE_FIREBASE;if(!FB||!FB.apiKey||!FB.projectId)return Promise.resolve(false);
+ if(!fbP)fbP=(async()=>{try{if(!window.firebase)await loadScript(FBV+'firebase-app-compat.js');await Promise.all([loadScript(FBV+'firebase-auth-compat.js'),loadScript(FBV+'firebase-firestore-compat.js')]);
+  if(!firebase.apps.length)firebase.initializeApp(FB);const cred=await firebase.auth().signInAnonymously();CAP.me=cred.user.uid;CAP.db=firebase.firestore();return true}catch(e){console.error(e);fbP=null;return false}})();return fbP}
+const isAdmin=()=>!!CAP.me&&Array.isArray(window.PANCAKE_ADMINS)&&window.PANCAKE_ADMINS.includes(CAP.me);
 async function initChat(){if(chatStarted)return;chatStarted=true;cnote.hidden=false;const FB=window.PANCAKE_FIREBASE;
  if(!FB||!FB.apiKey||!FB.projectId){cnote.textContent='Chat isn\'t switched on for this copy of Pancake yet. The site owner can turn it on with a free Firebase project (see README.md).';return}
  cnote.textContent='Connecting to chat…';
- try{if(!window.firebase)await loadScript(FBV+'firebase-app-compat.js');await Promise.all([loadScript(FBV+'firebase-auth-compat.js'),loadScript(FBV+'firebase-firestore-compat.js')]);
-  if(!firebase.apps.length)firebase.initializeApp(FB);const cred=await firebase.auth().signInAnonymously();CAP.me=cred.user.uid;CAP.db=firebase.firestore()}
- catch(e){console.error(e);cnote.textContent='Couldn\'t connect to chat. Check your connection, or turn off Brave Shields for this site, then reload.';chatStarted=false;return}
+ if(!(await fbReady())){cnote.textContent='Couldn\'t connect to chat. Check your connection, or turn off Brave Shields for this site, then reload.';chatStarted=false;return}
  cnote.hidden=true;$('#chatui').hidden=false;chatName();
  try{CAP.db.collection('rooms').orderBy('at','desc').limit(40).onSnapshot(s=>renderRooms(s.docs),()=>{})}catch{}
  enterRoom(cur)}
@@ -969,6 +1052,41 @@ $('#rform').addEventListener('submit',async e=>{e.preventDefault();const i=$('#r
   i.value='';$('#rpw').value='';$('#rpriv').checked=false;$('#rpw').hidden=true;$('#rq').value='';openRoom(id);toast(priv?'Private room made. Share the name and password with friends.':'Room created')}
  catch(err){console.warn(err);toast('Couldn\'t make that room')}btn.disabled=false});
 
+/* ================= add a game ================= */
+const lmVal=()=>(document.querySelector('#agLm input:checked')||{}).value||'embed';
+function syncLm(){const v=lmVal();$('#agEmbedW').hidden=v!=='embed';$('#agUrlW').hidden=v!=='link';$('#agLocalW').hidden=v!=='local';$('#agOkW').hidden=v==='link';
+ $('#agOkT').textContent=v==='local'?'I have permission to share these game files on my site.':'I checked that the provider allows its games to be embedded on other sites.';$('#agTest').hidden=v==='link';$('#agPrev').hidden=true}
+$('#agLm').addEventListener('change',syncLm);
+function readForm(){const v=lmVal(),x={name:$('#agName').value,provider:$('#agProv').value,category:$('#agCat').value,description:$('#agDesc').value,thumbnail:$('#agImg').value.trim(),website:$('#agSite').value.trim(),launch:v,embed:$('#agEmbed').value.trim(),url:$('#agUrl').value.trim(),local:$('#agLocal').value.trim().replace(/^\.?\//,'')};
+ const bad=(id,msg)=>{toast(msg);$(id).focus();return null};
+ if(!x.name.trim())return bad('#agName','Add the game\'s name');if(!x.provider.trim())return bad('#agProv','Add who made or hosts the game');if(!x.category.trim())return bad('#agCat','Pick a category');
+ if(x.thumbnail&&!isHttps(x.thumbnail))return bad('#agImg','The thumbnail needs to be an https:// link');if(x.website&&!isHttps(x.website))return bad('#agSite','The website needs to be an https:// link');
+ if(v==='embed'&&!isHttps(x.embed))return bad('#agEmbed','Add the embed link (starting with https://)');if(v==='link'&&!isHttps(x.url))return bad('#agUrl','Add the game link (starting with https://)');
+ if(v==='local'&&!isLocal(x.local))return bad('#agLocal','Use a path like games/my-game/index.html');
+ if(v!=='link'&&!$('#agOk').checked){toast(v==='local'?'Confirm you have permission to share the files':'Confirm the provider allows embedding, or pick External link');$('#agOk').focus();return null}
+ for(const k of['embed','url','local'])if(k!==(v==='embed'?'embed':v==='link'?'url':'local'))delete x[k];return x}
+function clearForm(){$('#agf').reset();syncLm()}
+$('#agTest').onclick=()=>{const v=lmVal(),src=v==='embed'?$('#agEmbed').value.trim():$('#agLocal').value.trim().replace(/^\.?\//,'');if(v==='embed'?!isHttps(src):!isLocal(src))return toast('Add a valid link first');
+ const pv=$('#agPrev');pv.hidden=false;pv.firstChild.setAttribute('src',src);toast('If the preview stays blank or shows an error, the provider doesn\'t allow embedding. Use External link instead.')};
+$('#agf').addEventListener('submit',e=>{e.preventDefault();const x=readForm();if(!x)return;const m=normLib(x,'mine');if(!m)return toast('Something in the form isn\'t right');
+ const L=LS.get('mygames',[])||[];if(L.some(y=>{const n=normLib(y,'mine');return n&&n.id===m.id}))return toast('That game is already added');L.push(x);LS.set('mygames',L);rebuildLib();clearForm();toast(m.name+' added. Find it under Community picks.')});
+$('#agSug').onclick=async()=>{const x=readForm();if(!x)return;if(!(await fbReady()))return toast('Suggestions need chat switched on (see README.md)');
+ const btn=$('#agSug');btn.disabled=true;try{await CAP.db.collection('submissions').doc(uid()).set({...JSON.parse(JSON.stringify(x)),by:CAP.me,at:Date.now()});clearForm();toast('Thanks! The site owner will review it.')}catch(e){console.warn(e);toast('Couldn\'t send your suggestion')}btn.disabled=false};
+$('#agExport').onclick=()=>{const all=[...fileLib,...mine()];const seen=new Set(),out=[];for(const m of all)if(!seen.has(m.id)){seen.add(m.id);out.push(libToJson(m))}
+ if(!out.length)return toast('No games to export yet');const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const a=h('a',{href:URL.createObjectURL(blob),download:'games.json',hidden:true});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('games.json downloaded. Upload it to your repo.')};
+let subUnsub=null;
+function renderAdd(){const dl=$('#agCats');if(!dl.options.length)for(const c of['Action','Adventure','Arcade','Puzzle','Racing','Sports','Shooter','Strategy','Casual','Multiplayer','Classic','Educational'])dl.append(h('option',{value:c}));
+ const ul=$('#agMine'),M=mine();ul.textContent='';if(!M.length)ul.append(h('li',{class:'empty'},'Games you add show up here.'));
+ M.forEach((m,i)=>ul.append(h('li',{class:'li'},h('div',{class:'ln'},h('a',{href:'#play-'+m.id},m.name),h('small',null,m.provider+' · '+m.cat+' · '+({embed:'Embedded',link:'External link',local:'Hosted on Pancake'})[m.launch])),
+  h('button',{type:'button',class:'ib','aria-label':'Remove '+m.name,html:IC.trash,onclick:()=>{const L=LS.get('mygames',[])||[];L.splice(i,1);LS.set('mygames',L);st.favs=st.favs.filter(f=>f!==m.id);delete GM[m.id];rebuildLib();toast('Removed '+m.name)}}))));
+ fbReady().then(ok=>{if(!ok||!isAdmin()){$('#agAdmin').hidden=true;return}$('#agAdmin').hidden=false;if(subUnsub)return;
+  subUnsub=CAP.db.collection('submissions').orderBy('at','desc').limit(50).onSnapshot(s=>renderSubs(s.docs),()=>{$('#agSubs').textContent='';$('#agSubs').append(h('li',{class:'empty'},'Couldn\'t load suggestions. Check that your ID is in the Firestore rules.'))})})}
+function renderSubs(docs){const ul=$('#agSubs');ul.textContent='';if(!docs.length)ul.append(h('li',{class:'empty'},'No suggestions waiting.'));
+ for(const d of docs){const x=d.data()||{},m=normLib(x,'approved');if(!m)continue;const link=m.launch==='local'?m.local:m.url;
+  ul.append(h('li',{class:'sub'},h('div',{class:'ln'},h('b',null,m.name),h('small',null,m.provider+' · '+m.cat+' · '+({embed:'Embedded',link:'External link',local:'Hosted on Pancake'})[m.launch]),h('small',null,link),m.desc?h('small',null,m.desc):null),
+   h('button',{type:'button',class:'btn pri',onclick:async()=>{try{await CAP.db.doc('library/'+m.id).set(JSON.parse(JSON.stringify(libToJson(m))));await CAP.db.doc('submissions/'+d.id).delete();toast(m.name+' approved')}catch{toast('Couldn\'t approve that')}}},'Approve'),
+   h('button',{type:'button',class:'btn',onclick:()=>CAP.db.doc('submissions/'+d.id).delete().then(()=>toast('Suggestion removed')).catch(()=>toast('Couldn\'t remove that'))},'Reject')))}}
+
 /* ================= tabs & navigation ================= */
 const NAV=[['home','Home'],['games','Games'],['ai','AI'],['chat','Chat'],['browser','Browser'],['settings','Settings']];
 for(const[id,t]of NAV)$('#nav').append(h('a',{href:'#'+id,'data-p':id,html:IC[id]},h('span',null,t)));
@@ -984,9 +1102,9 @@ function openTab(id){if(!valid(id))id='home';if(!st.tabs.includes(id)){st.tabs.p
 function closeTab(id){if(id==='home')return;const i=st.tabs.indexOf(id);if(i<0)return;if(id.startsWith('play-')){const g=GM[id.slice(5)];if(g&&g.obj)g.obj._on=false}st.tabs.splice(i,1);if(st.active===id)openTab(st.tabs[Math.max(0,i-1)]||'home');else{save();renderTabs()}}
 function show(){const id=st.active,pg=id.startsWith('play-')?'play':id;
  if(shown!==id){stopGame();stopExt();for(const p of document.querySelectorAll('.page'))p.classList.toggle('on',p.id==='p-'+pg);scrollTo(0,0)}
- for(const a of document.querySelectorAll('#nav a')){const on=a.dataset.p===(pg==='play'?'games':pg);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ for(const a of document.querySelectorAll('#nav a')){const on=a.dataset.p===(pg==='play'||pg==='addgame'?'games':pg);a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  renderTabs();const prev=shown;shown=id;
- if(pg==='home')renderHome();else if(pg==='games')renderGames();else if(pg==='browser')renderBrowser();else if(pg==='settings')renderSettings();else if(pg==='ai')initAI();else if(pg==='chat')initChat();
+ if(pg==='home')renderHome();else if(pg==='games')renderGames();else if(pg==='browser')renderBrowser();else if(pg==='settings')renderSettings();else if(pg==='ai')initAI();else if(pg==='chat')initChat();else if(pg==='addgame')renderAdd();
  else if(pg==='play'&&prev!==id)runGame(GM[id.slice(5)]);
  document.title=(id==='home'?'':tabInfo(id)[0]+' · ')+'Pancake'}
 function refresh(){shown='';show()}
@@ -1008,7 +1126,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(game&&!e.target.closest('input,textarea,select'))gameKey(e,false)});
 
 /* ================= start ================= */
-applySettings();loadCatalog();
+applySettings();loadCatalog();loadLibrary();syncLm();
 const startId=location.hash.slice(1);if(startId&&valid(startId))openTab(startId);else{if(!valid(st.active))st.active='home';st.tabs=st.tabs.filter(valid);if(!st.tabs.includes('home'))st.tabs.unshift('home');openTab(st.active)}
 }
 </script>
